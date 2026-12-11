@@ -198,7 +198,7 @@ def _parse_disponibilidade(
             None,
             (),
             notes,
-            f"Disponibilidade inválida ('{stripped}'); permitido apenas 'Manhã' ou 'Tarde'.",
+            f"Disponibilidade inválida ('{stripped}'); permitido apenas 'Manhã' ou 'Tarde'. Caso queira aceitar disponibilidade Integral, marque a opção 'Aceitar Integral' na barra superior.",
         )
 
     return (

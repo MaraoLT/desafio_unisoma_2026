@@ -91,9 +91,10 @@ async function saveExcel(saveAs = false) {
   if (res.cancelled) return;
   if (res.success) {
     const ft = document.getElementById("fileTitle");
-    if (ft) ft.textContent = res.filename;
-    const fp = document.getElementById("filePath");
-    if (fp) fp.textContent = res.filepath;
+    if (ft) {
+      ft.textContent = res.filename;
+      if (res.filepath) ft.title = res.filepath;
+    }
     updateDirtyIndicator(false);
     if (res.summary) renderSummary(res.summary);
     showToast(`Salvo com sucesso em ${res.filename}!`);
@@ -211,8 +212,49 @@ async function saveManualCopy() {
   }
 }
 
+function openUnsavedCloseModal() {
+  const backdrop = document.getElementById("unsavedModalBackdrop");
+  const modal = document.getElementById("unsavedCloseModal");
+  if (backdrop) backdrop.classList.add("active");
+  if (modal) modal.classList.add("active");
+}
+
+function closeUnsavedCloseModal() {
+  const backdrop = document.getElementById("unsavedModalBackdrop");
+  const modal = document.getElementById("unsavedCloseModal");
+  if (backdrop) backdrop.classList.remove("active");
+  if (modal) modal.classList.remove("active");
+}
+
+async function saveAndCloseApp() {
+  closeUnsavedCloseModal();
+  await flushPendingUpdates();
+  showBusy("Salvando alterações no Excel...");
+  const res = await apiPost("/api/save_excel", { save_as: true });
+  hideBusy();
+  if (!res || res.cancelled) return;
+  if (res.success) {
+    updateDirtyIndicator(false);
+    await apiPost("/api/confirm_close", {});
+  } else {
+    showToast(res.error || "Falha ao salvar Excel.");
+  }
+}
+
+async function discardAndCloseApp() {
+  closeUnsavedCloseModal();
+  await apiPost("/api/confirm_close", {});
+}
+
+window.openUnsavedCloseModal = openUnsavedCloseModal;
+
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    const unsavedModal = document.getElementById("unsavedCloseModal");
+    if (unsavedModal && unsavedModal.classList.contains("active")) {
+      closeUnsavedCloseModal();
+      return;
+    }
     const modal = document.getElementById("manualModal");
     if (modal && modal.classList.contains("active")) {
       closeManualModal();

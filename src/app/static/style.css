@@ -127,15 +127,6 @@ body {
   color: var(--warn);
 }
 
-.file-path {
-  font-size: 11px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 360px;
-}
-
 .toolbar-right {
   display: flex;
   align-items: center;
@@ -1527,5 +1518,86 @@ body {
   height: 100%;
   border: none;
   display: block;
+}
+
+/* Modal de Confirmação ao Fechar sem Salvar */
+#unsavedModalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 9600;
+  display: none;
+}
+
+#unsavedModalBackdrop.active {
+  display: block;
+}
+
+#unsavedCloseModal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, 92vw);
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 24px 22px 20px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  z-index: 9610;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+#unsavedCloseModal.active {
+  display: flex;
+}
+
+.unsaved-modal-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--warn-bg);
+  color: var(--warn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.unsaved-modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.unsaved-modal-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.unsaved-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.btn-danger-outline {
+  color: var(--danger);
+  border-color: #FCA5A5;
+  background: #FFFFFF;
+}
+
+.btn-danger-outline:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger);
 }
 

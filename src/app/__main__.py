@@ -476,6 +476,14 @@ def create_wsgi_app(backend: AppBackend, window_holder: dict[str, Any]) -> bottl
         except Exception as exc:
             return _json_resp({"success": False, "error": f"Erro ao salvar cópia do manual: {exc}"})
 
+    @app.post("/api/confirm_close")
+    def api_confirm_close():
+        window_holder["force_close"] = True
+        win = window_holder.get("win")
+        if win is not None:
+            threading.Timer(0.05, win.destroy).start()
+        return _json_resp({"success": True})
+
     @app.route("/api/tutorial_status", method=["GET", "POST"])
     def api_tutorial_status():
         if bottle.request.method == "GET":
@@ -740,6 +748,22 @@ def main() -> None:
             min_size=(980, 600),
         )
         window_holder["win"] = win
+        window_holder["force_close"] = False
+
+        def _on_window_closing() -> bool:
+            if window_holder.get("force_close") or not backend.dirty:
+                return True
+
+            def _prompt_unsaved() -> None:
+                try:
+                    win.evaluate_js("window.openUnsavedCloseModal && window.openUnsavedCloseModal()")
+                except Exception:
+                    pass
+
+            threading.Timer(0.01, _prompt_unsaved).start()
+            return False
+
+        win.events.closing += _on_window_closing
         webview.start(icon=icon_arg, debug=False)
     finally:
         httpd.shutdown()

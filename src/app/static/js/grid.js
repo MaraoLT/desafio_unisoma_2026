@@ -441,11 +441,10 @@ function getContextMenuItems(e, row) {
 async function applyPagePayload(res) {
   if (res.filename) {
     const ft = document.getElementById("fileTitle");
-    if (ft) ft.textContent = res.filename;
-  }
-  if (res.filepath) {
-    const fp = document.getElementById("filePath");
-    if (fp) fp.textContent = res.filepath;
+    if (ft) {
+      ft.textContent = res.filename;
+      if (res.filepath) ft.title = res.filepath;
+    }
   }
 
   const prevNumCols = state.numCols;
