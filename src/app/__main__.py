@@ -10,6 +10,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 from socketserver import ThreadingMixIn
 import sys
 import tempfile
@@ -53,6 +54,30 @@ def _find_app_icon() -> Optional[Path]:
         if cand.exists() and cand.is_file():
             return cand
     return None
+
+
+def _resolve_manual_pdf_path() -> Path:
+    """Localiza o arquivo PDF do Manual de Uso (ou gera um sob demanda como fallback)."""
+    candidates: list[Path] = [
+        Path.cwd().resolve() / "docs" / "Tutorial_Uso_Ferramenta.pdf",
+    ]
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        candidates.append(exe_dir / "docs" / "Tutorial_Uso_Ferramenta.pdf")
+        candidates.append(exe_dir / "Tutorial_Uso_Ferramenta.pdf")
+
+    candidates.append(BUNDLE_ROOT / "docs" / "Tutorial_Uso_Ferramenta.pdf")
+    candidates.append(BUNDLE_ROOT / "Tutorial_Uso_Ferramenta.pdf")
+
+    for cand in candidates:
+        if cand.exists() and cand.is_file() and cand.stat().st_size > 100:
+            return cand
+
+    # Fallback: gera dinamicamente em diretório temporário caso o PDF não esteja empacotado
+    from src.app.tutorial_pdf import build_tutorial_pdf
+
+    fallback_path = Path(tempfile.gettempdir()) / "Manual_Uso_AlocaABC.pdf"
+    return build_tutorial_pdf(fallback_path)
 
 
 def _find_initial_excel() -> Optional[Path]:
@@ -416,6 +441,41 @@ def create_wsgi_app(backend: AppBackend, window_holder: dict[str, Any]) -> bottl
         prompt = str(body.get("prompt", ""))
         return _json_resp({"answer": backend.ask_assistant(prompt)})
 
+    @app.get("/manual.pdf")
+    def manual_pdf():
+        pdf_path = _resolve_manual_pdf_path()
+        bottle.response.content_type = "application/pdf"
+        bottle.response.set_header("Content-Disposition", 'inline; filename="Manual_Uso_AlocaABC.pdf"')
+        bottle.response.set_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        return pdf_path.read_bytes()
+
+    @app.post("/api/save_manual_dialog")
+    def api_save_manual_dialog():
+        win = window_holder.get("win")
+        if win is None:
+            return _json_resp({"success": False, "error": "Janela não inicializada."})
+
+        start_dir = str(backend.current_filepath.parent) if backend.current_filepath else ""
+        selected = win.create_file_dialog(
+            webview.FileDialog.SAVE,
+            directory=start_dir,
+            save_filename="Manual_Uso_AlocaABC.pdf",
+            file_types=("Documento PDF (*.pdf)",),
+        )
+        if not selected:
+            return _json_resp({"cancelled": True})
+
+        pdf_target = selected[0] if isinstance(selected, (list, tuple)) else str(selected)
+        if not pdf_target.lower().endswith(".pdf"):
+            pdf_target += ".pdf"
+
+        try:
+            src_pdf = _resolve_manual_pdf_path()
+            shutil.copy2(src_pdf, pdf_target)
+            return _json_resp({"success": True, "pdf_path": pdf_target})
+        except Exception as exc:
+            return _json_resp({"success": False, "error": f"Erro ao salvar cópia do manual: {exc}"})
+
     @app.route("/api/tutorial_status", method=["GET", "POST"])
     def api_tutorial_status():
         if bottle.request.method == "GET":
@@ -631,7 +691,14 @@ def _run_self_test(out_json_path: str) -> int:
             assert xlsx_res.get("success") is True and Path(tmp_xlsx).stat().st_size > 1000, f"Falha XLSX: {xlsx_res}"
             report["xlsx_bytes"] = Path(tmp_xlsx).stat().st_size
 
-        # 7. Testa endpoint e persistência de tutorial_status
+        # 8. Testa endpoint interno do Manual de Uso em PDF
+        st_man, body_man = _wsgi_call(wsgi_app, "GET", "/manual.pdf")
+        assert st_man.startswith("200") and body_man.startswith(b"%PDF") and len(body_man) > 1000, (
+            f"Falha em GET /manual.pdf: {st_man}, bytes={len(body_man)}"
+        )
+        report["manual_pdf_bytes"] = len(body_man)
+
+        # 9. Testa endpoint e persistência de tutorial_status
         tut_post = _post("/api/tutorial_status", {"seen": True})
         assert tut_post.get("seen") is True, f"Falha em POST /api/tutorial_status: {tut_post}"
         tut_get = _post("/api/tutorial_status", {})

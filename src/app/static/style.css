@@ -37,22 +37,27 @@ body {
 
 /* Barra Superior Minimalista */
 .topbar {
-  height: 54px;
+  min-height: 54px;
+  height: auto;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
-  padding: 0 16px;
+  padding: 8px 14px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   user-select: none;
+  flex-shrink: 0;
 }
 
 .brand-area {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .logo-box {
@@ -79,13 +84,18 @@ body {
   padding: 0 10px;
   font-size: 11.5px;
   background: #FFFFFF;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .file-meta {
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  min-width: 140px;
+  max-width: 300px;
+  flex: 1 1 150px;
   margin-left: 2px;
+  overflow: hidden;
 }
 
 .file-title-row {
@@ -129,14 +139,17 @@ body {
 .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-left: auto;
   flex-shrink: 0;
 }
 
 .opt-toggles {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   padding: 4px 10px;
   background: #F8FAFC;
   border: 1px solid var(--border);
@@ -150,6 +163,7 @@ body {
   align-items: center;
   gap: 5px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .opt-toggles input[type="checkbox"] {
@@ -159,7 +173,7 @@ body {
 
 .btn {
   height: 34px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 6px;
   border: 1px solid #CBD5E1;
   background: #FFFFFF;
@@ -169,7 +183,9 @@ body {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.12s, border-color 0.12s;
 }
 
@@ -256,13 +272,16 @@ body {
 }
 
 .formula-strip {
-  height: 38px;
+  min-height: 38px;
+  height: auto;
   border-bottom: 1px solid var(--border);
   background: #F8FAFC;
-  padding: 0 10px;
+  padding: 6px 10px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
+  flex-shrink: 0;
 }
 
 .cell-ref {
@@ -277,6 +296,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .fx-label {
@@ -285,10 +305,12 @@ body {
   font-size: 12px;
   color: #94A3B8;
   user-select: none;
+  flex-shrink: 0;
 }
 
 .formula-input {
-  flex: 1;
+  flex: 1 1 160px;
+  min-width: 120px;
   height: 26px;
   border: 1px solid #CBD5E1;
   border-radius: 4px;
@@ -304,6 +326,8 @@ body {
 }
 
 .search-input {
+  flex: 0 1 175px;
+  min-width: 120px;
   width: 175px;
   height: 26px;
   border: 1px solid #CBD5E1;
@@ -1342,7 +1366,7 @@ body {
 }
 
 .btn .ui-icon {
-  margin-right: 5px;
+  margin-right: 0;
 }
 
 .btn-top {
@@ -1397,5 +1421,111 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+/* Modal Interno do Manual de Uso (PDF) */
+#manualModalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 9500;
+  display: none;
+}
+
+#manualModalBackdrop.active {
+  display: block;
+}
+
+#manualModal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(1080px, 92vw);
+  height: min(860px, 90vh);
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  z-index: 9510;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#manualModal.active {
+  display: flex;
+}
+
+.manual-modal-header {
+  height: 48px;
+  padding: 0 14px 0 16px;
+  background: #F8FAFC;
+  border-bottom: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.manual-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #005C8A;
+  min-width: 0;
+}
+
+.manual-modal-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.manual-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.manual-close-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 6px;
+  color: #475569;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+}
+
+.manual-close-btn:hover {
+  background: #E2E8F0;
+  color: #0F172A;
+}
+
+.manual-modal-body {
+  flex: 1;
+  background: #E2E8F0;
+  position: relative;
+  overflow: hidden;
+}
+
+.manual-pdf-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
 }
 

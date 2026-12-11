@@ -45,6 +45,12 @@ const tutorialSteps = [
     title: "6. Acesso ao Tutorial",
     text: "Você pode rever este passo a passo interativo a qualquer momento clicando no botão 'Tutorial' na barra superior.",
     placement: "bottom"
+  },
+  {
+    targetId: "btnManual",
+    title: "7. Manual Completo",
+    text: "Clique em 'Manual' para consultar o guia ilustrado completo diretamente dentro do aplicativo.",
+    placement: "bottom"
   }
 ];
 

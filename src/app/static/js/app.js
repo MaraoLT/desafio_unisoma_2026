@@ -179,6 +179,47 @@ async function exportStudentPdf() {
   }
 }
 
+function openManualModal() {
+  const backdrop = document.getElementById("manualModalBackdrop");
+  const modal = document.getElementById("manualModal");
+  const frame = document.getElementById("manualPdfFrame");
+  if (frame) {
+    frame.src = `/manual.pdf?t=${Date.now()}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
+  }
+  if (backdrop) backdrop.classList.add("active");
+  if (modal) modal.classList.add("active");
+}
+
+function closeManualModal() {
+  const backdrop = document.getElementById("manualModalBackdrop");
+  const modal = document.getElementById("manualModal");
+  const frame = document.getElementById("manualPdfFrame");
+  if (backdrop) backdrop.classList.remove("active");
+  if (modal) modal.classList.remove("active");
+  if (frame) frame.src = "about:blank";
+}
+
+async function saveManualCopy() {
+  showBusy("Preparando cópia do manual...");
+  const res = await apiPost("/api/save_manual_dialog", {});
+  hideBusy();
+  if (res && res.cancelled) return;
+  if (res && res.success) {
+    showToast(`Manual salvo em: ${res.pdf_path}`);
+  } else {
+    showToast((res && res.error) || "Erro ao salvar cópia do manual.");
+  }
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const modal = document.getElementById("manualModal");
+    if (modal && modal.classList.contains("active")) {
+      closeManualModal();
+    }
+  }
+});
+
 function initResizer() {
   const resizer = document.getElementById("paneResizer");
   const sidePane = document.getElementById("sidePane");
